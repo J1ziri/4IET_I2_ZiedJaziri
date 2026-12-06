@@ -4,6 +4,10 @@ pipeline {
         maven 'Maven3'
         jdk 'JDK17'
     }
+    environment {
+        DOCKER_IMAGE = 'j1ziri/backend'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+    }
     stages {
         stage('Récupération du code') {
             steps {
@@ -44,6 +48,24 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'mvn package -DskipTests'
+                }
+            }
+        }
+
+        stage('Build Docker image') {
+            steps {
+                dir('backend') {
+                    sh "docker build -t ${DOCKER_IMAGE}:${IMAGE_TAG} -t ${DOCKER_IMAGE}:latest ."
+                }
+            }
+        }
+        stage('Push Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DU', passwordVariable: 'DP')]) {
+                    sh 'echo $DP | docker login -u $DU --password-stdin'
+                    sh "docker push ${DOCKER_IMAGE}:${IMAGE_TAG}"
+                    sh "docker push ${DOCKER_IMAGE}:latest"
                 }
             }
         }
