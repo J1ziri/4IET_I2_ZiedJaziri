@@ -2,7 +2,6 @@ pipeline {
     agent any
     tools {
         maven 'Maven3'
-        jdk 'JDK17'
     }
     environment {
         DOCKER_IMAGE = 'j1ziri/backend'
